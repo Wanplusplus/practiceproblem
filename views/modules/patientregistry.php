@@ -37,7 +37,7 @@
                             <div class="row g-6">
                                 <div class="col-md-2">
                                     <label for="birthdate" class="form-label">Date of Birth</label>
-                                    <input type="date" id="birthdate" class="form-control">
+                                    <input type="text" id="birthdate" class="form-control">
                                 </div>
                                 <div class="col-md-1">
                                     <label class="form-label" for="age">Age</label>

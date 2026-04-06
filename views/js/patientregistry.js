@@ -323,7 +323,14 @@ $(function () {
                 $("#lastname").val(answer.lastname);
                 $("#mi").val(answer.mi);
                 $("#extension").val(answer.extension);
-                $("#birthdate").val(answer.birthdate);
+                var birthdate = answer.birthdate;
+                if (birthdate) {
+                    var parts = birthdate.split('-');
+                    var formattedDate = parts[1] + '/' + parts[2] + '/' + parts[0];
+                    $("#birthdate").val(formattedDate);
+                } else {
+                    $("#birthdate").val('');
+                }
                 $("#gender").val(answer.gender).trigger('change');
                 $("#nationality").val(answer.nationality).trigger('change');
                 $("#email").val(answer.email);
@@ -353,6 +360,8 @@ $(function () {
 
     $('.patientListTable tbody').on('dblclick', 'tr', function () {
         var data = $('.patientListTable').DataTable().row(this).data();
+        var patientid = data[0];
+        alert('patientid: ' + patientid);
         if (!data) {
             return;
         }
