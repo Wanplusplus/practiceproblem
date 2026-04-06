@@ -1,6 +1,27 @@
 <?php
 require_once "connection.php";
+
+
 class ModelClinicStaff{
+    static public function mdlClinicStaffList(){
+        $stmt = (new Connection)->connect()->prepare("SELECT * FROM clinicstaff");
+        $stmt->execute();
+        $results = $stmt->fetchAll();
+        $stmt = null;
+        return $results;
+    }
+
+    static public function mdlSearchClinicStaff($empid){
+        $stmt = (new Connection)->connect()->prepare("SELECT * FROM clinicStaff WHERE empid = :empid");
+
+        $stmt->bindParam(":empid", $empid,PDO::PARAM_STR);
+        $stmt->execute();
+
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt-> closeCursor();
+        $stmt = null;
+        return $result;
+    }
     static public function mdlSaveClinicStaff($data){
         $db = new Connection();
         $pdo = $db->connect();
@@ -47,10 +68,10 @@ class ModelClinicStaff{
             $stmt->bindParam(":mi", $data["mi"], PDO::PARAM_STR);
             $stmt->bindParam(":extension", $data["extension"], PDO::PARAM_STR);
             $stmt->bindParam(":designation", $data["designation"], PDO::PARAM_STR);
-            $stmt->bindParam(":estatus", $data["estatus"], PDO::PARAM_STR);
             $stmt->bindParam(":prc", $data["prc"], PDO::PARAM_STR);
             $stmt->bindParam(":mobile", $data["mobile"], PDO::PARAM_STR);
             $stmt->bindParam(":alternate", $data["alternate"], PDO::PARAM_STR);
+            $stmt->bindParam(":estatus", $data["estatus"], PDO::PARAM_STR);
 
             if (empty($data["datehired"])) {
     $stmt->bindValue(":datehired", null, PDO::PARAM_NULL);
@@ -67,12 +88,16 @@ class ModelClinicStaff{
             return $clinicstaffcode;
 
         }catch (PDOException $e){
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('clinicstaff save error: ' . $e->getMessage());
             // If duplicate entry error (MySQL error code 1062)
-            if($e->errorInfo[1] == 1062){
+            if (isset($e->errorInfo[1]) && $e->errorInfo[1] == 1062){
                 return "existing";
             }
             return "error";
         }
     }
 }
+

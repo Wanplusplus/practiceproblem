@@ -1,3 +1,7 @@
+
+
+
+
 <div class="container-xxl flex-grow-1 container-p-y">
     <div class="row justify-content-center">
         <div class="col-9">
@@ -97,9 +101,43 @@
                             <button type="button" class="btn btn-outline-success" id="btn-save">
                                 <span class="icon-xs icon-base ti tabler-star me-2"></span>Save
                             </button>
-                            <button type="button" class="btn btn-outline-info" id="btn-search">
+                            <button type="button" class="btn btn-outline-info" id="btn-search"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modal-search-staff">
                                 <span class="icon-xs icon-base ti tabler-search me-2"></span>Search
                             </button>
+
+    <div class="modal fade" id="modal-search-staff" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCenterTitle">STAFF LIST</h5>
+                <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+                <table class="table table-bordered table-hover staffListTable">
+                    <thead>
+                        <tr>
+                            <th>Emp ID</th>
+                            <th>Lastname</th>
+                            <th>Firstname</th>
+                            <th>MI</th>
+                            <th>Designation</th>
+                        </tr>
+
+                    </thead>
+                    <tbody class="table-border-bottom-0">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
                         </div>
                     </div>
                 </div>

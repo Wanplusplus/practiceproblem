@@ -53,6 +53,7 @@ class staffClinic{
       echo $answer;
     }else{
       $answer = (new ControllerClinicStaff)->ctrEditClinicStaff($data);
+      echo $answer ?? 'error';
     }
 
   }
@@ -60,18 +61,28 @@ class staffClinic{
 
 $save_clinicstaff = new staffClinic();
 
-$save_clinicstaff -> trans_type = $_POST["trans_type"];
-$save_clinicstaff -> encodedby = $_POST["encodedby"];
-$save_clinicstaff -> firstname = $_POST["firstname"];
-$save_clinicstaff -> lastname = $_POST["lastname"];
-$save_clinicstaff -> mi = $_POST["mi"];
-$save_clinicstaff -> extension = $_POST["extension"];
-$save_clinicstaff -> designation = $_POST["designation"];
-$save_clinicstaff -> prc = $_POST["prc"];
-$save_clinicstaff -> empid = $_POST["empid"];
-$save_clinicstaff -> mobile = $_POST["mobile"];
-$save_clinicstaff -> alternate = $_POST["alternate"];
-$save_clinicstaff -> datehired = $_POST["datehired"];
-$save_clinicstaff -> address = $_POST["address"];
-$save_clinicstaff -> estatus = $_POST["estatus"];
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+$save_clinicstaff -> trans_type = $_POST["trans_type"] ?? '';
+$save_clinicstaff -> encodedby = $_POST["encodedby"] ?? '';
+$save_clinicstaff -> firstname = $_POST["firstname"] ?? '';
+$save_clinicstaff -> lastname = $_POST["lastname"] ?? '';
+$save_clinicstaff -> mi = $_POST["mi"] ?? '';
+$save_clinicstaff -> extension = $_POST["extension"] ?? '';
+$save_clinicstaff -> designation = $_POST["designation"] ?? '';
+$save_clinicstaff -> prc = $_POST["prc"] ?? '';
+$save_clinicstaff -> empid = $_POST["empid"] ?? '';
+$save_clinicstaff -> mobile = $_POST["mobile"] ?? '';
+$save_clinicstaff -> alternate = $_POST["alternate"] ?? '';
+$save_clinicstaff -> datehired = $_POST["datehired"] ?? '';
+$save_clinicstaff -> address = $_POST["address"] ?? '';
+$save_clinicstaff -> estatus = $_POST["estatus"] ?? '';
+
+if (empty($save_clinicstaff->trans_type)) {
+    error_log('staffclinic_save_record.ajax.php missing trans_type: ' . json_encode($_POST));
+    echo 'error';
+    exit;
+}
+
 $save_clinicstaff -> saveClinicStaff();

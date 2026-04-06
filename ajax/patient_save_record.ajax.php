@@ -2,76 +2,69 @@
 require_once "../controllers/patientregistry.controller.php";
 require_once "../models/patientregistry.model.php";
 
-class Patient{
-  public $trans_type; 
-  public $encodedby;
-  public $firstname;
-  public $lastname;
-  public $mi;
-  public $extension;
-  public $nationality;
-  public $gender;
-  public $patientid;
-  public $mobile;
-  public $alternate;
-  public $email;
-  public $address;
-  public $birthdate;
+class PatientRegistryAjax {
 
-  public function savePatient(){
-    $trans_type = $this->trans_type;
-    $encodedby = $this->encodedby;
-  	$firstname = $this->firstname;
-  	$lastname = $this->lastname;
-  	$mi = $this->mi;
-    $extension = $this->extension;
-  	$nationality = $this->nationality;
-  	$gender = $this->gender;
-  	$patientid = $this->patientid;
-  	$mobile = $this->mobile;
-  	$alternate = $this->alternate;
-    $email = $this->email;
-  	$address = $this->address;
-    $birthdate = $this->birthdate;
+    public $trans_type;
+    public $encodedby;
+    public $firstname;
+    public $lastname;
+    public $mi;
+    public $extension;
+    public $nationality;
+    public $gender;
+    public $patientid;
+    public $mobile;
+    public $alternate;
+    public $email;
+    public $address;
+    public $birthdate;
 
-    $data = array("firstname"=>$firstname,
-    	            "lastname"=>$lastname,
-                  "mi"=>$mi,
-                  "extension"=>$extension,
-                  "nationality"=>$nationality,
-                  "encodedby"=>$encodedby,
-                  "patientid"=>$patientid,
-                  "mobile"=>$mobile,
-                  "alternate"=>$alternate,
-                  "gender"=>$gender,
-                  "address"=>$address,
-                  "email"=>$email,
-                  "birthdate"=>$birthdate);
+    public function savePatient() {
 
-    if ($trans_type == 'New'){
-      $answer = (new ControllerPatientRegistry)->ctrSavePatient($data);
-      echo $answer;
-    }else{
-      $answer = (new ControllerPatientRegistry)->ctrEditPatient($data);
+        $data = array(
+            "firstname"   => $this->firstname,
+            "lastname"    => $this->lastname,
+            "mi"          => $this->mi,
+            "extension"   => $this->extension,
+            "nationality" => $this->nationality,
+            "encodedby"   => $this->encodedby,
+            "patientid"   => $this->patientid,
+            "mobile"      => $this->mobile,
+            "alternate"   => $this->alternate,
+            "gender"      => $this->gender,
+            "address"     => $this->address,
+            "email"       => $this->email,
+            "birthdate"   => $this->birthdate
+        );
+
+        if ($this->trans_type == "New") {
+            $answer = ControllerPatientRegistry::ctrSavePatient($data);
+            echo $answer;
+        } else {
+            $answer = ControllerPatientRegistry::ctrEditPatient($data);
+            echo $answer;
+        }
     }
-
-  }
 }
 
-$save_patient = new patient();
+if (isset($_POST["firstname"])) {
+    $save_patient = new PatientRegistryAjax();
 
-$save_patient -> trans_type = $_POST["trans_type"];
-$save_patient -> encodedby = $_POST["encodedby"];
-$save_patient -> firstname = $_POST["firstname"];
-$save_patient -> lastname = $_POST["lastname"];
-$save_patient -> mi = $_POST["mi"];
-$save_patient -> extension = $_POST["extension"];
-$save_patient -> nationality = $_POST["nationality"];
-$save_patient -> gender = $_POST["gender"];
-$save_patient -> patientid = $_POST["patientid"];
-$save_patient -> mobile = $_POST["mobile"];
-$save_patient -> alternate = $_POST["alternate"];
-$save_patient -> email = $_POST["email"];
-$save_patient -> address = $_POST["address"];
-$save_patient -> birthdate = $_POST["birthdate"];
-$save_patient -> savePatient();
+    $save_patient->trans_type   = $_POST["trans_type"];
+    $save_patient->encodedby    = $_POST["encodedby"];
+    $save_patient->firstname    = $_POST["firstname"];
+    $save_patient->lastname     = $_POST["lastname"];
+    $save_patient->mi           = $_POST["mi"];
+    $save_patient->extension    = $_POST["extension"];
+    $save_patient->nationality  = $_POST["nationality"];
+    $save_patient->gender       = $_POST["gender"];
+    $save_patient->patientid    = $_POST["patientid"];
+    $save_patient->mobile       = $_POST["mobile"];
+    $save_patient->alternate    = $_POST["alternate"];
+    $save_patient->email        = $_POST["email"];
+    $save_patient->address      = $_POST["address"];
+    $save_patient->birthdate    = $_POST["birthdate"];
+
+    $save_patient->savePatient();
+}
+?>
