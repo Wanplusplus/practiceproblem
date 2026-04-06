@@ -130,5 +130,29 @@ class ModelPatient {
             return "error";
         }
     }
+
+    static public function mdlPatientList() {
+        $db = new Connection();
+        $pdo = $db->connect();
+
+        $stmt = $pdo->prepare("SELECT patientid, firstname, lastname, mi, gender FROM patient ORDER BY lastname, firstname");
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $stmt = null;
+        return $results;
+    }
+
+    static public function mdlSearchPatient($patientid) {
+        $db = new Connection();
+        $pdo = $db->connect();
+
+        $stmt = $pdo->prepare("SELECT * FROM patient WHERE patientid = :patientid");
+        $stmt->bindParam(":patientid", $patientid, PDO::PARAM_STR);
+        $stmt->execute();
+        $result = $stmt->fetch(PDO::FETCH_ASSOC);
+        $stmt->closeCursor();
+        $stmt = null;
+        return $result;
+    }
 }
 ?>

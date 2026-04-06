@@ -1,5 +1,5 @@
-if (!$.fn.DataTable.isDataTable('.staffListTable')) {
-    var sl = $('.staffListTable').DataTable({
+if (!$.fn.DataTable.isDataTable('.patientListTable')) {
+    var pt = $('.patientListTable').DataTable({
         deferRender: true,
         processing: true,
         autoWidth: true,
@@ -140,14 +140,24 @@ $(function () {
         let alternate = $("#alternate").val().trim();
         let address = $("#address").val().trim();
 
+        let formattedBirthdate = '';
         if (birthdate !== "") {
-            let parts = birthdate.split("/");
-            if (parts.length === 3) {
-                birthdate = parts[2] + "-" + parts[0].padStart(2, '0') + "-" + parts[1].padStart(2, '0');
-            } else {
+            if (birthdate.indexOf('/') !== -1) {
+                let parts = birthdate.split("/");
+                if (parts.length === 3) {
+                    formattedBirthdate = parts[2] + "-" + parts[0].padStart(2, '0') + "-" + parts[1].padStart(2, '0');
+                }
+            } else if (birthdate.indexOf('-') !== -1) {
+                let parts = birthdate.split("-");
+                if (parts.length === 3) {
+                    formattedBirthdate = parts[0] + "-" + parts[1].padStart(2, '0') + "-" + parts[2].padStart(2, '0');
+                }
+            }
+
+            if (formattedBirthdate === '') {
                 Swal.fire({
                     title: 'Invalid birthdate format',
-                    text: 'Please use MM/DD/YYYY format.',
+                    text: 'Please use a valid birthdate format.',
                     icon: 'warning',
                     confirmButtonText: 'OK',
                     customClass: {
@@ -158,6 +168,8 @@ $(function () {
                 return;
             }
         }
+
+        birthdate = formattedBirthdate;
 
         let patient = new FormData();
         patient.append("trans_type", trans_type);
@@ -207,22 +219,19 @@ $(function () {
                         buttonsStyling: false
                     });
                 } else {
-                    $("#patientid").val(answer);
+                    let finalPatientID = answer === "updated" ? patientid : answer;
+                    $("#patientid").val(finalPatientID);
                     $("#trans_type").val("Edit");
 
                     Swal.fire({
-                        title: 'Patient details successfully saved!',
-                        text: 'Patient ID: ' + answer,
+                        title: answer === "updated" ? 'Patient details successfully updated!' : 'Patient details successfully saved!',
+                        text: answer === "updated" ? '' : 'Patient ID: ' + answer,
                         icon: 'success',
                         confirmButtonText: 'Got it',
                         customClass: {
                             confirmButton: 'btn btn-success waves-effect waves-light'
                         },
                         buttonsStyling: false
-                    }).then(function (result) {
-                        if (result.isConfirmed) {
-                            window.location = 'patientregistry';
-                        }
                     });
                 }
             },
@@ -239,4 +248,117 @@ $(function () {
             }
         });
     }
+
+    function loadPatientList() {
+        $.ajax({
+            url: "ajax/patient_list.ajax.php",
+            method: "POST",
+            dataType: "json",
+            success: function (answer) {
+                if (!$.fn.DataTable.isDataTable('.patientListTable')) {
+                    $('.patientListTable').DataTable({
+                        deferRender: true,
+                        processing: true,
+                        autoWidth: true,
+                        scrollY: 360,
+                        pageLength: 25,
+                        lengthMenu: [[25, 50], [25, 50]],
+                        dom: '<"datatable-header"> <"datatable-scroll"t><"datatable-footer"<"footer-left"f><"footer-right"p>>',
+                        language: {
+                            loadingRecords: 'Please wait - loading...',
+                            processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i>',
+                            search: '<span>Filter:</span> _INPUT_',
+                            searchPlaceholder: 'Type to filter...',
+                            lengthMenu: '<span>Show:</span> _MENU_',
+                            paginate: {
+                                'first': 'First',
+                                'last': 'Last',
+                                'next': $('html').attr('dir') == 'rtl' ? '&larr;' : '&rarr;',
+                                'previous': $('html').attr('dir') == 'rtl' ? '&rarr;' : '&larr;'
+                            }
+                        }
+                    });
+                }
+
+                var table = $('.patientListTable').DataTable();
+                table.clear();
+                answer.forEach(function (patient) {
+                    table.row.add([patient.patientid, patient.lastname, patient.firstname, patient.mi, patient.gender]);
+                });
+                table.draw();
+            },
+            error: function () {
+                console.error('Could not load patient list');
+            }
+        });
+    }
+
+    function loadPatientRecord(patientid) {
+        let data = new FormData();
+        data.append("patientid", patientid);
+
+        $.ajax({
+            url: "ajax/patient_search_record.ajax.php",
+            method: "POST",
+            data: data,
+            cache: false,
+            contentType: false,
+            processData: false,
+            dataType: "json",
+            success: function (answer) {
+                if (!answer || !answer.patientid) {
+                    Swal.fire({
+                        title: 'Record not found',
+                        icon: 'warning',
+                        confirmButtonText: 'OK',
+                        customClass: {
+                            confirmButton: 'btn btn-primary'
+                        },
+                        buttonsStyling: false
+                    });
+                    return;
+                }
+
+                $("#firstname").val(answer.firstname);
+                $("#lastname").val(answer.lastname);
+                $("#mi").val(answer.mi);
+                $("#extension").val(answer.extension);
+                $("#birthdate").val(answer.birthdate);
+                $("#gender").val(answer.gender).trigger('change');
+                $("#nationality").val(answer.nationality).trigger('change');
+                $("#email").val(answer.email);
+                $("#mobile").val(answer.mobile);
+                $("#alternate").val(answer.alternate);
+                $("#address").val(answer.address);
+                $("#patientid").val(answer.patientid);
+                $("#trans_type").val("Edit");
+            },
+            error: function () {
+                Swal.fire({
+                    title: 'Unable to load patient details',
+                    icon: 'error',
+                    confirmButtonText: 'OK',
+                    customClass: {
+                        confirmButton: 'btn btn-primary'
+                    },
+                    buttonsStyling: false
+                });
+            }
+        });
+    }
+
+    $("#modal-search-patient").on('shown.bs.modal', function () {
+        loadPatientList();
+    });
+
+    $('.patientListTable tbody').on('dblclick', 'tr', function () {
+        var data = $('.patientListTable').DataTable().row(this).data();
+        if (!data) {
+            return;
+        }
+
+        var patientid = data[0];
+        $("#modal-search-patient").modal('hide');
+        loadPatientRecord(patientid);
+    });
 });

@@ -175,7 +175,6 @@
         "home" => ["home.js"],
         "staffclinic" => [
           "staffclinic.js",
-          "patientregistry.js",
           "med.js"
         ],
         "patientregistry" => ["patientregistry.js"]

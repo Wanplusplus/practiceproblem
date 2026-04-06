@@ -11,5 +11,15 @@ class ControllerPatientRegistry {
         $answer = ModelPatient::mdlEditPatient($data);
         return $answer;
     }
+
+    static public function ctrPatientList() {
+        $answer = ModelPatient::mdlPatientList();
+        return $answer;
+    }
+
+    static public function ctrSearchPatient($patientid) {
+        $answer = ModelPatient::mdlSearchPatient($patientid);
+        return $answer;
+    }
 }
 ?>

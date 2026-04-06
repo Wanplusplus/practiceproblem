@@ -99,5 +99,55 @@ class ModelClinicStaff{
             return "error";
         }
     }
+
+    static public function mdlEditClinicStaff($data){
+        $db = new Connection();
+        $pdo = $db->connect();
+
+        try {
+            $stmt = $pdo->prepare("UPDATE clinicstaff SET
+                    firstname   = :firstname,
+                    lastname    = :lastname,
+                    mi          = :mi,
+                    extension   = :extension,
+                    designation = :designation,
+                    prc         = :prc,
+                    mobile      = :mobile,
+                    alternate   = :alternate,
+                    datehired   = :datehired,
+                    address     = :address,
+                    encodedby   = :encodedby,
+                    estatus     = :estatus
+                WHERE empid = :empid");
+
+            $stmt->bindParam(":firstname", $data["firstname"], PDO::PARAM_STR);
+            $stmt->bindParam(":lastname", $data["lastname"], PDO::PARAM_STR);
+            $stmt->bindParam(":mi", $data["mi"], PDO::PARAM_STR);
+            $stmt->bindParam(":extension", $data["extension"], PDO::PARAM_STR);
+            $stmt->bindParam(":designation", $data["designation"], PDO::PARAM_STR);
+            $stmt->bindParam(":prc", $data["prc"], PDO::PARAM_STR);
+            $stmt->bindParam(":mobile", $data["mobile"], PDO::PARAM_STR);
+            $stmt->bindParam(":alternate", $data["alternate"], PDO::PARAM_STR);
+            $stmt->bindParam(":address", $data["address"], PDO::PARAM_STR);
+            $stmt->bindParam(":encodedby", $data["encodedby"], PDO::PARAM_STR);
+            $stmt->bindParam(":estatus", $data["estatus"], PDO::PARAM_STR);
+            $stmt->bindParam(":empid", $data["empid"], PDO::PARAM_STR);
+
+            if (empty($data["datehired"])) {
+                $stmt->bindValue(":datehired", null, PDO::PARAM_NULL);
+            } else {
+                $stmt->bindValue(":datehired", $data["datehired"], PDO::PARAM_STR);
+            }
+
+            if ($stmt->execute()) {
+                return "updated";
+            }
+
+            return "error";
+        } catch (PDOException $e) {
+            error_log('clinicstaff edit error: ' . $e->getMessage());
+            return "error";
+        }
+    }
 }
 

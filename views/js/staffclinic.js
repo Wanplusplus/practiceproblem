@@ -170,15 +170,17 @@ $(function () {
     });
 
     function newStaff(){
+        $("#trans_type").val('New');
         $("#firstname").val('');
         $("#lastname").val('');
         $("#mi").val('');
         $("#extension").val('');
         $("#designation").val('').trigger('change');
-        $("#estatus").val('');
+        $("#estatus").val('').trigger('change');
         $("#empid").val('');
         $("#mobile").val('');
         $("#alternate").val('');
+        $("#datehired").val('');
         $("#address").val(''); 
         $("#firstname").focus();
     }

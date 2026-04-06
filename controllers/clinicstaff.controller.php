@@ -7,9 +7,10 @@ class ControllerClinicStaff{
 
 	static public function ctrEditClinicStaff($data){
 	   	$answer = (new ModelClinicStaff)->mdlEditClinicStaff($data);
+		return $answer;
 	}
-
 	static public function ctrClinicStaffList(){
+
 		$answer = (new ModelClinicStaff)->mdlClinicStaffList();
 		return $answer;
 	}

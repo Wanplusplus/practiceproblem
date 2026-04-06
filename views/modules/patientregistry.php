@@ -96,14 +96,14 @@
                             </button>
                             <button type="button" class="btn btn-outline-info" id="btn-search"
                                 data-bs-toggle="modal"
-                                data-bs-target="#modal-search-staff">
+                                data-bs-target="#modal-search-patient">
                                 <span class="icon-xs icon-base ti tabler-search me-2"></span>Search
                             </button>
-<div class="modal fade" id="modal-search-staff" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modal-search-patient" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="modalCenterTitle">STAFF LIST</h5>
+                <h5 class="modal-title" id="modalCenterTitle">PATIENT LIST</h5>
                 <button
                 type="button"
                 class="btn-close"
@@ -112,14 +112,14 @@
             </div>
 
             <div class="modal-body">
-                <table class="table table-bordered table-hover staffListTable">
+                <table class="table table-bordered table-hover patientListTable">
                     <thead>
                         <tr>
-                            <th>Emp ID</th>
+                            <th>Patient ID</th>
                             <th>Lastname</th>
                             <th>Firstname</th>
                             <th>MI</th>
-                            <th>Designation</th>
+                            <th>Gender</th>
                         </tr>
 
                     </thead>
@@ -139,115 +139,3 @@
     </div>
 </div>
 
-<script>
-$(document).ready(function() {
-
-    function clearForm() {
-        $("#trans_type").val("New");
-        $("#patientid").val("");
-        $("#firstname").val("");
-        $("#lastname").val("");
-        $("#mi").val("");
-        $("#extension").val("");
-        $("#birthdate").val("");
-        $("#age").val("");
-        $("#gender").val("").trigger("change");
-        $("#nationality").val("").trigger("change");
-        $("#email").val("");
-        $("#mobile").val("");
-        $("#alternate").val("");
-        $("#address").val("");
-    }
-
-    $("#btn-new").click(function() {
-        clearForm();
-    });
-
-    $("#birthdate").on("change", function() {
-        let birthdate = $(this).val();
-
-        if (birthdate) {
-            let birth = new Date(birthdate);
-            let today = new Date();
-            let age = today.getFullYear() - birth.getFullYear();
-            let m = today.getMonth() - birth.getMonth();
-
-            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-                age--;
-            }
-
-            $("#age").val(age);
-        } else {
-            $("#age").val("");
-        }
-    });
-
-    $("#btn-save").click(function() {
-
-        let trans_type  = $("#trans_type").val();
-        let encodedby   = $("#encodedby").val();
-        let firstname   = $("#firstname").val().trim();
-        let lastname    = $("#lastname").val().trim();
-        let mi          = $("#mi").val().trim();
-        let extension   = $("#extension").val().trim();
-        let nationality = $("#nationality").val();
-        let gender      = $("#gender").val();
-        let patientid   = $("#patientid").val();
-        let mobile      = $("#mobile").val().trim();
-        let alternate   = $("#alternate").val().trim();
-        let email       = $("#email").val().trim();
-        let address     = $("#address").val().trim();
-        let birthdate   = $("#birthdate").val();
-
-        if (firstname === "" || lastname === "") {
-            alert("First name and Last name are required.");
-            return;
-        }
-
-        let formData = new FormData();
-        formData.append("trans_type", trans_type);
-        formData.append("encodedby", encodedby);
-        formData.append("firstname", firstname);
-        formData.append("lastname", lastname);
-        formData.append("mi", mi);
-        formData.append("extension", extension);
-        formData.append("nationality", nationality);
-        formData.append("gender", gender);
-        formData.append("patientid", patientid);
-        formData.append("mobile", mobile);
-        formData.append("alternate", alternate);
-        formData.append("email", email);
-        formData.append("address", address);
-        formData.append("birthdate", birthdate);
-
-        $.ajax({
-            url: "ajax/patientregistry.ajax.php",
-            method: "POST",
-            data: formData,
-            contentType: false,
-            processData: false,
-            success: function(response) {
-                response = response.trim();
-
-                if (response === "existing") {
-                    alert("Patient already exists.");
-                } else if (response === "error") {
-                    alert("Something went wrong.");
-                } else if (response === "updated") {
-                    alert("Patient updated successfully.");
-                    $("#patientid").val(patientid);
-                    $("#trans_type").val("Edit");
-                } else {
-                    alert("Patient saved successfully. Patient ID: " + response);
-                    $("#patientid").val(response);
-                    $("#trans_type").val("Edit");
-                }
-            },
-            error: function() {
-                alert("AJAX error.");
-            }
-        });
-    });
-
-});
-</script>
