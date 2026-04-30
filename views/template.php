@@ -68,8 +68,8 @@
       <link rel="stylesheet" href="views/assets/vendor/libs/@form-validation/form-validation.css" />
 
       <!-- STICKY ACTIONS -->
-       <script src="views/assets/vendor/libs/cleave-zen/cleave-zen.js"></script>
-       <script src="views/assets/js/form-layouts.js"></script>
+      <script src="views/assets/vendor/libs/cleave-zen/cleave-zen.js"></script>
+      <script src="views/assets/js/form-layouts.js"></script>
     </head>
   <body>
     <!-- Layout wrapper -->
@@ -80,21 +80,25 @@
             include "modules/sidebar.php";
             echo '<div class="menu-mobile-toggler d-xl-none rounded-1">';
               echo '<a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large text-bg-secondary p-2 rounded-1">';
-              echo '<i class="ti tabler-menu icon-base"></i>';
-              echo '<i class="ti tabler-chevron-right icon-base"></i>';
-            echo '</a>';
+                echo '<i class="ti tabler-menu icon-base"></i>';
+                echo '<i class="ti tabler-chevron-right icon-base"></i>';
+              echo '</a>';
             echo '</div>';
 
             echo '<div class="layout-page">';
               include "modules/navbar.php";
               echo '<div class="content-wrapper">';
+
               if(isset($_GET["route"])){
                 $route = basename($_GET["route"]);
                 $allowedRoutes = [
                     'home',
                     'staffclinic',
                     'patientregistry',
-                    'logout'
+                    'assays',
+                    'logout',
+                    'reset',
+                    
                 ];
 
                 if (in_array($route, $allowedRoutes)) {
@@ -106,6 +110,7 @@
                 $route = "home";
                 include "modules/home.php"; 
               }
+
               echo '</div>';
               echo '<div class="layout-overlay layout-menu-toggle"></div>';
               echo '<div class="drag-target"></div>';
@@ -175,9 +180,11 @@
         "home" => ["home.js"],
         "staffclinic" => [
           "staffclinic.js",
-          "med.js"
+          "med.js",
         ],
-        "patientregistry" => ["patientregistry.js"]
+        "patientregistry" => ["patientregistry.js"],
+        "assays" => ["assays.js"],
+        "reset" => ["resetting.js"]
       ];
 
       if (array_key_exists($route, $routeScripts)) {

@@ -1,5 +1,8 @@
 <?php
+require_once "models/clinicstaff.model.php";
+
 class ControllerClinicStaff{
+
 	static public function ctrSaveClinicStaff($data){
 	   	$answer = (new ModelClinicStaff)->mdlSaveClinicStaff($data);
 		return $answer;
@@ -9,8 +12,8 @@ class ControllerClinicStaff{
 	   	$answer = (new ModelClinicStaff)->mdlEditClinicStaff($data);
 		return $answer;
 	}
-	static public function ctrClinicStaffList(){
 
+	static public function ctrClinicStaffList(){
 		$answer = (new ModelClinicStaff)->mdlClinicStaffList();
 		return $answer;
 	}
@@ -20,3 +23,4 @@ class ControllerClinicStaff{
 		return $answer;
 	}
 }
+?>

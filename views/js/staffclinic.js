@@ -1,4 +1,8 @@
 console.log('staffclinic.js loaded');
+
+/**
+ * DataTables Initialization
+ */
 if (!$.fn.DataTable.isDataTable('.staffListTable')) {
     var sl = $('.staffListTable').DataTable({
         deferRender: true,
@@ -24,49 +28,49 @@ if (!$.fn.DataTable.isDataTable('.staffListTable')) {
     });
 }
 
-$('#modal-search-staff').on('shown.bs.modal',function() {
+/**
+ * Load Staff List into Modal
+ */
+$('#modal-search-staff').on('shown.bs.modal', function() {
     $.ajax({
         url: "ajax/staff_list.ajax.php",
-        method:"POST",
-        cache:false,
-        contentType:false,
-        processData:false,
-        dataType:"json",
-        success:function(answer){
-            $(".staffListTable").DataTable().clear();
-            for(var i=0; i<answer.length; i++){
+        method: "POST",
+        dataType: "json",
+        success: function(answer) {
+            sl.clear();
+            for(var i=0; i<answer.length; i++) {
                 let si = answer[i];
-                let empid = si.empid;
-                let lastname = si.lastname;
-                let firstname = si.firstname;
-                let mi = si.mi;
-                let designation = si.designation;
-                sl.row.add([empid,lastname,firstname,mi,designation]);
+                sl.row.add([si.empid, si.lastname, si.firstname, si.mi, si.designation]);
             }
             sl.draw();
         }
     });
 });
 
-$('.staffListTable tbody').on('dblclick','tr',function(){
+/**
+ * Select Staff from Table (Double Click)
+ */
+$('.staffListTable tbody').on('dblclick', 'tr', function() {
     var data = sl.row(this).data();
     var empid = data[0];
-    console.log('EmpID: ' + empid);
-    alert('EmpID: ' + empid);
+    alert("Emp id: " + empid);
     $("#modal-search-staff").modal("hide");
+    
+    // IMPORTANT: Set to Update mode
     $("#trans_type").val("Update");
 
-    var data = new FormData();
-    data.append("empid", empid);
+    var formData = new FormData();
+    formData.append("empid", empid);
+    
     $.ajax({
-        url:"ajax/staffclinic_search_record.ajax.php",
-        method:"POST",
-        data:data,
-        cache:false,
-        contentType:false,
-        processData:false,
-        dataType:"json",
-        success:function(answer){
+        url: "ajax/staffclinic_search_record.ajax.php",
+        method: "POST",
+        data: formData,
+        cache: false,
+        contentType: false,
+        processData: false,
+        dataType: "json",
+        success: function(answer) {
             $("#firstname").val(answer["firstname"]);
             $("#lastname").val(answer["lastname"]);
             $("#mi").val(answer["mi"]);
@@ -76,46 +80,59 @@ $('.staffListTable tbody').on('dblclick','tr',function(){
             $("#empid").val(answer["empid"]);
             $("#mobile").val(answer["mobile"]);
             $("#alternate").val(answer["alternate"]);
+            $("#address").val(answer["address"]);
           
-            var date_hired = answer["datehired"];
-            if(date_hired){
-                var parts = date_hired.split('-');
+            if(answer["datehired"]) {
+                var parts = answer["datehired"].split('-');
                 var formattedDate = parts[1] + '/' + parts[2] + '/' + parts[0];
                 $('#datehired').val(formattedDate);
             }
-            $("#address").val(answer["address"]);
         }
     });
 });
+
+/**
+ * Document Ready Functions
+ */
 $(function () {
+    // Initialize Date Picker
     var datehired = $('#datehired');
     datehired.attr('placeholder', '  /  /  ');
     datehired.flatpickr({
-      monthSelectorType: 'static',
-      dateFormat: 'm/d/Y',
-      static: true
+        monthSelectorType: 'static',
+        dateFormat: 'm/d/Y',
+        static: true
     });
 
+    // Set initial state
     newStaff();
 
-    $("#btn-new").click(function(){
+    /**
+     * "New" Button Logic
+     */
+    $("#btn-new").click(function() {
         Swal.fire({
-          title: 'Enlist new staff?',
-          icon: 'question',
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          customClass: {
-            confirmButton: 'btn btn-primary',
-            cancelButton: 'btn btn-label-secondary'
-          },
-          buttonsStyling: false
+            title: 'Enlist new staff?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            customClass: {
+                confirmButton: 'btn btn-primary',
+                cancelButton: 'btn btn-label-secondary'
+            },
+            buttonsStyling: false
         }).then(function (result) {
-          if (result.isConfirmed) {
-            window.location = 'staffclinic';
-          }
+            if (result.isConfirmed) {
+                // To prevent full refresh, we reset the form locally
+                newStaff();
+                // If you prefer a full page reload, use: window.location = 'staffclinic';
+            }
         });
     });   
 
+    /**
+     * "Save" Button Logic with Dynamic Prompt
+     */
     $("#btn-save").click(function () {
         let requiredFields = [
             { id: "#firstname", label: "First Name" },
@@ -128,12 +145,12 @@ $(function () {
         let emptyFields = [];
         requiredFields.forEach(function (field) {
             let value = $(field.id).val();
-
             if (!value || value.trim() === '') {
                 emptyFields.push(field.label);
             }
         });
 
+        // Validation Check
         if (emptyFields.length > 0) {
             Swal.fire({
                 title: 'Required Fields Missing',
@@ -144,32 +161,39 @@ $(function () {
                       emptyFields.map(f => `<li>${f}</li>`).join('') +
                       '</ul></div>',
                 confirmButtonText: 'OK',
-                customClass: {
-                    confirmButton: 'btn btn-primary'
-                },
+                customClass: { confirmButton: 'btn btn-primary' },
                 buttonsStyling: false
             });
             return;
         }
 
+        /**
+         * DYNAMIC PROMPT SELECTION
+         */
+        let transType = $("#trans_type").val(); 
+        let promptTitle = (transType === "Update") ? "Edit existing staff?" : "Save new staff?";
+
         Swal.fire({
-          title: 'Save new staff?',
-          icon: 'question',
-          showCancelButton: true,
-          confirmButtonText: 'Yes',
-          customClass: {
-            confirmButton: 'btn btn-primary',
-            cancelButton: 'btn btn-label-secondary'
-          },
-          buttonsStyling: false
+            title: promptTitle,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Yes',
+            customClass: {
+                confirmButton: 'btn btn-primary',
+                cancelButton: 'btn btn-label-secondary'
+            },
+            buttonsStyling: false
         }).then(function (result) {
-          if (result.isConfirmed) {
-            saveStaff();
-          }
+            if (result.isConfirmed) {
+                saveStaff();
+            }
         });
     });
 
-    function newStaff(){
+    /**
+     * Form Reset Function
+     */
+    function newStaff() {
         $("#trans_type").val('New');
         $("#firstname").val('');
         $("#lastname").val('');
@@ -178,6 +202,7 @@ $(function () {
         $("#designation").val('').trigger('change');
         $("#estatus").val('').trigger('change');
         $("#empid").val('');
+        $("#prc").val('');
         $("#mobile").val('');
         $("#alternate").val('');
         $("#datehired").val('');
@@ -185,135 +210,80 @@ $(function () {
         $("#firstname").focus();
     }
 
-    function saveStaff(){
+    /**
+     * AJAX Save / Update Execution
+     */
+    function saveStaff() {
         let trans_type = $("#trans_type").val();
         let encodedby = $("#encodedby").val();
 
-        let firstname = $("#firstname").val();
-        console.log('saveStaff called', {
-            trans_type,
-            encodedby,
-            firstname,
-            lastname: $("#lastname").val(),
-            mi: $("#mi").val(),
-            designation: $("#designation").val(),
-            estatus: $("#estatus").val(),
-            prc: $("#prc").val()
-        });
-        let lastname = $("#lastname").val();
-        let mi = $("#mi").val();
-        let extension = $("#extension").val();
-        let designation = $("#designation").val();
-        let estatus = $("#estatus").val();
-        let prc = $("#prc").val();
-        let empid = $("#empid").val();
-        let mobile = $("#mobile").val();
-        let alternate = $("#alternate").val();
-
+        // Date Conversion for DB (m/d/Y -> Y-m-d)
         let raw_datehired = $("#datehired").val();
         let datehired = '';
-
         if (raw_datehired !== "") {
             let parts = raw_datehired.split("/");
             datehired = parts[2] + "-" + parts[0] + "-" + parts[1];
         }
 
-        let address = $("#address").val();
-
         let staffclinic = new FormData();
         staffclinic.append("trans_type", trans_type);
         staffclinic.append("encodedby", encodedby);
-        staffclinic.append("firstname", firstname);
-        staffclinic.append("lastname", lastname);
-        staffclinic.append("mi", mi);
-        staffclinic.append("extension", extension);
-        staffclinic.append("designation", designation);
-        staffclinic.append("estatus", estatus);
-        staffclinic.append("prc", prc);
-        staffclinic.append("empid", empid);
-        staffclinic.append("mobile", mobile);
-        staffclinic.append("alternate", alternate);
+        staffclinic.append("firstname", $("#firstname").val());
+        staffclinic.append("lastname", $("#lastname").val());
+        staffclinic.append("mi", $("#mi").val());
+        staffclinic.append("extension", $("#extension").val());
+        staffclinic.append("designation", $("#designation").val());
+        staffclinic.append("estatus", $("#estatus").val());
+        staffclinic.append("prc", $("#prc").val());
+        staffclinic.append("empid", $("#empid").val());
+        staffclinic.append("mobile", $("#mobile").val());
+        staffclinic.append("alternate", $("#alternate").val());
         staffclinic.append("datehired", datehired);
-        staffclinic.append("address", address);
+        staffclinic.append("address", $("#address").val());
 
         $.ajax({
-            url:"ajax/staffclinic_save_record.ajax.php",
+            url: "ajax/staffclinic_save_record.ajax.php",
             method: "POST",
             data: staffclinic,
             cache: false,
             contentType: false,
             processData: false,
-            dataType:"text",
-            success:function(answer){
-                console.log('staff save response:', answer);
+            dataType: "text",
+            success: function(answer) {
                 let empid = answer.trim();
-                if (!empid) {
+
+                if (empid === 'existing' || empid === 'error' || !empid) {
                     Swal.fire({
                         title: 'Save failed',
-                        text: 'No response received from server. Check the browser console for details.',
+                        text: (empid === 'existing') ? 'Staff ID already exists.' : 'Unable to save record.',
                         icon: 'error',
                         confirmButtonText: 'OK',
-                        customClass: {
-                          confirmButton: 'btn btn-danger waves-effect waves-light'
-                        },
-                        buttonsStyling: false
-                    });
-                    console.error('Empty response from staff save endpoint', answer);
-                    return;
-                }
-
-                if (empid === 'existing') {
-                    Swal.fire({
-                        title: 'Staff already exists',
-                        text: 'The generated staff ID already exists. Please try again.',
-                        icon: 'warning',
-                        confirmButtonText: 'OK',
-                        customClass: {
-                          confirmButton: 'btn btn-primary waves-effect waves-light'
-                        },
+                        customClass: { confirmButton: 'btn btn-danger' },
                         buttonsStyling: false
                     });
                     return;
                 }
 
-                if (empid === 'error') {
-                    Swal.fire({
-                        title: 'Save failed',
-                        text: 'Unable to save clinic staff. Please check your input and try again.',
-                        icon: 'error',
-                        confirmButtonText: 'OK',
-                        customClass: {
-                          confirmButton: 'btn btn-danger waves-effect waves-light'
-                        },
-                        buttonsStyling: false
-                    });
-                    return;
-                }
+                // Final dynamic success message
+                let successMsg = (trans_type === "Update") ? 'Staff details updated!' : 'Staff details successfully saved!';
 
                 Swal.fire({
-                      title: 'Staff details successfully saved!',
-                      icon: 'success',
-                      confirmButtonText: 'Got it',
-                      customClass: {
-                        confirmButton: 'btn btn-success waves-effect waves-light'
-                      },
-                      buttonsStyling: false
-                  }).then(function (result) {
-                      if (result.isConfirmed) {
-                          window.location = 'staffclinic';
-                      }
-                  });
+                    title: successMsg,
+                    icon: 'success',
+                    confirmButtonText: 'Got it',
+                    customClass: { confirmButton: 'btn btn-success' },
+                    buttonsStyling: false
+                }).then(function (result) {
+                    window.location = 'staffclinic';
+                });
             },
             error: function (xhr, status, error) {
-                console.error('Save staff AJAX error', status, error, xhr.responseText);
                 Swal.fire({
                     title: 'Oops. Something went wrong!',
-                    text: xhr.responseText || error || 'Unable to save clinic staff.',
+                    text: error,
                     icon: 'error',
                     confirmButtonText: 'Got it',
-                    customClass: {
-                      confirmButton: 'btn btn-danger waves-effect waves-light'
-                    },
+                    customClass: { confirmButton: 'btn btn-danger' },
                     buttonsStyling: false
                 });
             }
